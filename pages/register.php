@@ -50,9 +50,6 @@ if ($_SERVER["REQUEST_METHOD"] === 'POST') {
 }
 ?>
 
-
-
-
 <!doctype html>
 <html lang="fr">
 
