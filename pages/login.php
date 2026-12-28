@@ -2,17 +2,14 @@
     session_start();
     require_once "../backend/config.php";
   
-   
+   $message="";
     if($_SERVER["REQUEST_METHOD"]==="POST"){
-        $message="";
+        
         $email=$_POST["email"] ?? "";
         $password=$_POST["password"] ?? "";
       try
       {
           
-
-          
-
           if(empty($email) || empty($password))
             {
                $message='Remplir les champs ';

@@ -1,5 +1,5 @@
 <?php
-require_once '../config/db.php';
+require_once '../backend/config.php';
 
 $erreur = '';
 $message_erreur = [];
@@ -23,7 +23,7 @@ if ($_SERVER["REQUEST_METHOD"] === 'POST') {
   } else {
 
     $sql = "SELECT id FROM Members WHERE email = ?";
-    $stmt = $conn->prepare($sql);
+    $stmt = $connection->prepare($sql);
     $stmt->bindParam(1, $email, PDO::PARAM_STR);
     $stmt->execute();
 
@@ -34,7 +34,7 @@ if ($_SERVER["REQUEST_METHOD"] === 'POST') {
       $sql = "INSERT INTO Members 
               (nom, prenom, email, password, id_formation)
               VALUES (:nom, :prenom, :email, :password, :formation)";
-      $stmt = $conn->prepare($sql);
+      $stmt = $connection->prepare($sql);
       $stmt->bindParam(':nom', $nom, PDO::PARAM_STR);
       $stmt->bindParam(':prenom', $prenom, PDO::PARAM_STR);
       $stmt->bindParam(':email', $email, PDO::PARAM_STR);
