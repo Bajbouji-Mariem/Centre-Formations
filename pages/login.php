@@ -1,3 +1,69 @@
+<?php 
+    session_start();
+    require_once "../backend/config.php";
+  
+   
+    if($_SERVER["REQUEST_METHOD"]==="POST"){
+        $message="";
+        $email=$_POST["email"] ?? "";
+        $password=$_POST["password"] ?? "";
+      try
+      {
+          
+
+          
+
+          if(empty($email) || empty($password))
+            {
+               $message='Remplir les champs ';
+            }
+          else if (!filter_var($email,FILTER_VALIDATE_EMAIL))
+            {
+               $message=' email pas valide  ';
+            }
+          else
+            {
+              $sql= "select * from Members where email=? ";
+              $stmt=$connection ->prepare($sql);
+              $stmt -> execute([$email]);
+              $users= $stmt->fetch(PDO::FETCH_ASSOC);
+             
+                if($users === false)
+                 {
+                   $message='Utilisateur pas trouver';
+                  
+                 }  
+                 else if($password!==$users["password"])
+                  {
+                   
+                     $message="mot de passe Incorrect ";
+                  }
+                  else
+                  {
+                      
+                        $_SESSION["user_id"]= $users["id"];
+                        date_default_timezone_set("Africa/Casablanca");
+                        $_SESSION["lastdate"]=date("Y-m-d H:i:s");
+                       
+                        header("Location:profil.php");
+                        exit;
+                  }
+          
+            }
+ 
+      }
+      catch(mysqli_sql_exception $e)
+      {
+           echo "<script> console.log(".$e->getMessage()."); </script>";
+
+      }
+    }
+   
+?>
+
+
+
+
 <!doctype html>
 <html lang="fr">
   <head>
@@ -61,9 +127,9 @@
                 ><input
                   id="email"
                   name="email"
-                  type="email"
+                  type="text"
                   placeholder="exemple@email.com"
-                  required
+                 value="<?=htmlspecialchars($_POST["email"] ?? '') ?>"
                 />
               </div>
               <div class="field full">
@@ -73,12 +139,14 @@
                   name="password"
                   type="password"
                   placeholder="Votre mot de passe"
-                  required
+                  
                 />
+                <div><?= $message ?></div>
               </div>
             </div>
             <div class="form-actions">
               <button class="btn" type="submit">Se connecter</button>
+
               <p class="form-foot">
                 Pas encore de compte ?
                 <a href="register.php">Créer un compte</a>

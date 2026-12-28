@@ -1,3 +1,13 @@
+<?php
+     session_start();
+    require_once "../backend/config.php";
+    echo  'user id :'.$_SESSION["user_id"]."\n";
+    echo $_SESSION["lastdate"];
+  
+?>
+
+
+
 <!doctype html>
 <html lang="fr">
   <head>
