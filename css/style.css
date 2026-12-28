@@ -97,7 +97,6 @@ input::placeholder { color: #a0a7b5; }
   .field.full { grid-column: auto; }
   .footer-wrap { flex-direction: column; text-align: center; }
 }
-<<<<<<< HEAD
 
 .modal {
     display: none;
@@ -119,7 +118,6 @@ input::placeholder { color: #a0a7b5; }
     border-radius: 15px;
     width: 400px;
     max-width: 90%;
-=======
 .Error{
     color: #b91c1c;
     background: #fee2e2;
@@ -137,5 +135,4 @@ input::placeholder { color: #a0a7b5; }
     margin-bottom: 5px;
     text-align: center;
     margin-top: 5px;
->>>>>>> a916df429b671cfa0be9b0c5228dd8b9d73f3cab
 }

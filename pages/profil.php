@@ -201,34 +201,60 @@
 
                 </select>
             </div>
-<<<<<<< HEAD
           </div>
-          <div class="form-actions"><button class="btn" type="submit">Modifier mon profil</button><button type="button" class="btn btn-outline" id="deleteBtn">Supprimer mon compte</button></div>
+
+          <?php if (isset($message)) : ?>
+              <div class="<?= htmlspecialchars($messageType) ?>">
+                  <?= htmlspecialchars($message) ?>
+              </div>
+          <?php endif; ?>
+
+          <div class="form-actions">
+              <button class="btn" type="submit">
+                  Modifier mon profil
+              </button>
+
+              <button type="button" class="btn btn-outline" id="deleteBtn">
+                  Supprimer mon compte
+              </button>
+          </div>
+
         </form>
-        <div class="last-login">✓ Dernière connexion<br><strong><?= htmlspecialchars($lastdate) ?></strong></div>
+
+        <div class="last-login">
+            ✓ Dernière connexion :
+            <?= htmlspecialchars(date("y/m/d à H:i", strtotime($_SESSION["lastdate"]))) ?>
+        </div>
+
       </section>
     </div>
   </main>
+
+  <!-- Modal de suppression -->
   <div class="modal" id="deleteModal">
     <div class="modal-content">
 
         <h2>Supprimer mon compte</h2>
         <p>Voulez-vous vraiment supprimer votre compte ?</p>
 
-        <form action="supprimer.php?id=<?= $user_id ?>" method="post">
+        <form action="supprimer.php?id=<?= (int)$id_membre ?>" method="post">
 
             <input type="hidden" name="csrf_token"
                 value="<?= htmlspecialchars($_SESSION['csrf_token']) ?>">
 
-            <button type="submit" class="btn">Confirmer</button>
+            <button type="submit" class="btn">
+                Confirmer
+            </button>
 
             <button type="button" class="btn btn-outline" id="cancelBtn">
                 Annuler
             </button>
 
         </form>
+
     </div>
   </div>
+
   <footer class="site-footer">
     <div class="footer-wrap">
       <span class="footer-brand">Espace Membre</span>
@@ -239,34 +265,6 @@
 
   <script src="../js/main.js"></script>
 </body>
-=======
-
-
-            <?php if(isset($message)) : ?>
-            <div class="<?=htmlspecialchars($messageType) ?>"> <?= htmlspecialchars($message) ?></div>
-            <?php endif; ?>
-            <div class="form-actions">
-
-              <button class="btn" type="submit">Modifier mon profil</button
-              ><a class="btn btn-outline" href="supprimer.php"
-                >Supprimer mon compte</a
-              >
-            </div>
-          </form>
-          <div class="last-login">Dernière connexion :<?= htmlspecialchars(date("y/m/d à H:i",strtotime($_SESSION["lastdate"]))) ?></div>
-        </section>
-      </div>
-    </main>
-    <footer class="site-footer">
-      <div class="footer-wrap">
-        <span class="footer-brand">Espace Membre</span>
-        <span>Votre espace de formation, simplement.</span>
-        <span>© 2026 · Centre de formation</span>
-      </div>
-    </footer>
-  </body>
->>>>>>> a916df429b671cfa0be9b0c5228dd8b9d73f3cab
-
 </html>
 
 
