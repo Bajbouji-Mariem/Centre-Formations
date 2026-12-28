@@ -97,3 +97,25 @@ input::placeholder { color: #a0a7b5; }
   .field.full { grid-column: auto; }
   .footer-wrap { flex-direction: column; text-align: center; }
 }
+
+.modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.5);
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+}
+
+.modal.active {
+    display: flex;
+}
+
+.modal-content {
+    background: white;
+    padding: 30px;
+    border-radius: 15px;
+    width: 400px;
+    max-width: 90%;
+}

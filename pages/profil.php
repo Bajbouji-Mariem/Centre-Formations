@@ -91,12 +91,32 @@ if (!$member) {
                 </select>
             </div>
           </div>
-          <div class="form-actions"><button class="btn" type="submit">Modifier mon profil</button><a class="btn btn-outline" href="supprimer.php?id=<?= (int)$user_id ?>">Supprimer mon compte</a></div>
+          <div class="form-actions"><button class="btn" type="submit">Modifier mon profil</button><button type="button" class="btn btn-outline" id="deleteBtn">Supprimer mon compte</button></div>
         </form>
         <div class="last-login">✓ Dernière connexion<br><strong><?= htmlspecialchars($lastdate) ?></strong></div>
       </section>
     </div>
   </main>
+  <div class="modal" id="deleteModal">
+    <div class="modal-content">
+
+        <h2>Supprimer mon compte</h2>
+        <p>Voulez-vous vraiment supprimer votre compte ?</p>
+
+        <form action="supprimer.php?id=<?= $user_id ?>" method="post">
+
+            <input type="hidden" name="csrf_token"
+                value="<?= htmlspecialchars($_SESSION['csrf_token']) ?>">
+
+            <button type="submit" class="btn">Confirmer</button>
+
+            <button type="button" class="btn btn-outline" id="cancelBtn">
+                Annuler
+            </button>
+
+        </form>
+    </div>
+  </div>
   <footer class="site-footer">
     <div class="footer-wrap">
       <span class="footer-brand">Espace Membre</span>
@@ -104,6 +124,8 @@ if (!$member) {
       <span>© 2026 · Centre de formation</span>
     </div>
   </footer>
+
+  <script src="../js/main.js"></script>
 </body>
 
 </html>
