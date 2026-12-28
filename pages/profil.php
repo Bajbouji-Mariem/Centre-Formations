@@ -1,8 +1,32 @@
 <?php
      session_start();
+
+
     require_once "../backend/config.php";
-    echo  'user id :'.$_SESSION["user_id"]."\n";
-    echo $_SESSION["lastdate"];
+    if(!isset($_SESSION["user_id"]) && !isset($_SESSION["lastdate"]))
+      {
+        header("Location:login.php");
+        exit();
+
+      }
+
+      try
+      {
+        $id_membre =$_SESSION["user_id"];
+        $sql= "select * from Members m inner join formations f on m.id_formation=f.id_formation 
+              where m.id=?";
+        $stmt = $connection->prepare($sql);
+        $stmt -> execute([$id_membre]);
+        $membre = $stmt ->fetch(PDO::FETCH_ASSOC);
+
+
+      }
+      catch(PDOException $e)
+      {
+          echo "<script>console.log('Erreur:',".json_encode($e->getMessage()).")</script>";
+      }
+
+   
   
 ?>
 
@@ -28,7 +52,7 @@
           <a href="login.php">Connexion</a>
           <a href="profil.php">Mon profil</a>
         </nav>
-        <a class="nav-cta" href="register.php">Créer un compte</a>
+        <a class="nav-cta" style="background-color: red;" href="logout.php">Déconnexion</a>
       </div>
     </header>
     <main class="page">
@@ -39,16 +63,16 @@
       </div>
       <div class="layout profile-layout">
         <aside class="profile-side">
-          <div class="avatar">LM</div>
-          <h3>Léa Martin</h3>
-          <p>lea.martin@example.com</p>
+          <div class="avatar"><?= htmlspecialchars($membre["prenom"][0]).htmlspecialchars($membre["nom"][0]) ?></div>
+          <h3><?=htmlspecialchars($membre["prenom"])." ".htmlspecialchars($membre["nom"])?></h3>
+          <p><?=htmlspecialchars($membre["email"])  ?></p>
           <nav class="side-links">
             <a class="active" href="profil.php">Informations personnelles</a
             ><a href="login.php">Déconnexion</a
             ><a href="supprimer.php">Supprimer mon compte</a>
           </nav>
           <div class="last-login">
-            ✓ Dernière connexion<br /><strong>24/12/2026 à 14:30</strong>
+            ✓ Dernière connexion<br /><strong><?= htmlspecialchars(date("y/m/d à H:i",strtotime($_SESSION["lastdate"]))) ?></strong>
           </div>
         </aside>
         <section class="form-card">
@@ -56,6 +80,65 @@
           <p class="form-subtitle">
             Modifiez les champs souhaités puis enregistrez.
           </p>
+          <!-- modification  -->
+<?php
+   if($_SERVER["REQUEST_METHOD"]==="POST" && $_POST["action"]==="modifier")
+    {
+      $message="";
+      $messageType="";
+      $prenom=trim($_POST["prenom"] ?? '');
+      $nom=trim($_POST["nom"] ?? '');
+      $email=trim($_POST["email"] ?? '');
+      $password=trim($_POST["password"] ?? '');
+      $formation=trim($_POST["formation"] ?? '');
+ 
+ 
+       if(empty($prenom) || empty($nom) || empty($email)  || empty($formation))
+        {
+            $message="Remplir les champs";
+            $messageType="Error";
+        }
+        else if(!filter_var($email,FILTER_VALIDATE_EMAIL))
+          {
+               $message="email pas valid ";
+               $messageType="Error";
+          }
+        else
+          {
+               try{
+                   $id_membre =$_SESSION["user_id"];
+                  $sql= "update  Members set nom=? , prenom=?,email=?,id_formation=? where id=?";
+                  $stmt = $connection->prepare($sql);
+                  $stmt -> execute([$nom,$prenom,$email,$formation,$id_membre]);
+                  $stmt -> closeCursor();
+                  $id_membre =$_SESSION["user_id"];
+                  $sql= "select * from Members m inner join formations f on m.id_formation=f.id_formation 
+                        where m.id=?";
+                  $stmt = $connection->prepare($sql);
+                  $stmt -> execute([$id_membre]);
+                  $membre = $stmt ->fetch(PDO::FETCH_ASSOC);
+
+                  $message="bien modifier";
+                  $messageType="success";
+                  
+
+                  }
+                  catch(PDOException $e)
+                  {
+                      echo "<script>console.log('Erreur:',".json_encode($e->getMessage()).")</script>";
+                  }
+
+          }
+     
+
+
+    }
+    
+    
+
+ 
+?>
+
           <form action="#" method="post">
             <div class="form-grid">
               <div class="field">
@@ -64,8 +147,8 @@
                   id="nom"
                   name="nom"
                   type="text"
-                  value="Martin"
-                  required
+                  value="<?= htmlspecialchars($membre["nom"]) ?>"
+                  
                 />
               </div>
               <div class="field">
@@ -74,8 +157,8 @@
                   id="prenom"
                   name="prenom"
                   type="text"
-                  value="Léa"
-                  required
+                  value="<?= htmlspecialchars($membre["prenom"]) ?>"
+                  
                 />
               </div>
               <div class="field full">
@@ -83,29 +166,51 @@
                 ><input
                   id="email"
                   name="email"
-                  type="email"
-                  value="lea.martin@example.com"
-                  required
+                  type="text"
+                  value="<?= htmlspecialchars($membre["email"]) ?>"
+                  
                 />
+                <input type="text" name="action" hidden  value="modifier"/>
               </div>
               <div class="field full">
                 <label for="formation">Formation</label
-                ><select id="formation" name="formation" required>
-                  <option selected>Développement web</option>
-                  <option>Design graphique</option>
-                  <option>Data</option>
-                  <option>Cybersécurité</option>
+                ><select id="formation" name="formation"  >
+                  <?php
+                    try
+                    {
+                      $requette="select * from formations";
+                      $stmt=$connection->prepare($requette);
+                      $stmt -> execute();
+                      $formations = $stmt ->fetchAll(PDO::FETCH_ASSOC);
+
+                    }
+                    catch(PDOException $e)
+                    {
+                        echo "<script>console.log('Erreur:',".json_encode($e->getMessage()).")</script>";
+                    }
+                    
+                  
+                  
+                  ?>
+                  <?php foreach($formations as $formation) :?>
+                       <option value="<?= htmlspecialchars($formation["id_formation"]) ?>" <?=$formation["nom_formation"]===$membre["nom_formation"]?'selected':'' ?>><?= htmlspecialchars($formation["nom_formation"]) ?></option>
+
+                   <?php endforeach; ?>
                 </select>
               </div>
             </div>
+            <?php if(isset($message)) : ?>
+            <div class="<?=htmlspecialchars($messageType) ?>"> <?= htmlspecialchars($message) ?></div>
+            <?php endif; ?>
             <div class="form-actions">
+
               <button class="btn" type="submit">Modifier mon profil</button
               ><a class="btn btn-outline" href="supprimer.php"
                 >Supprimer mon compte</a
               >
             </div>
           </form>
-          <div class="last-login">Dernière connexion : 24/12/2026 à 14:30</div>
+          <div class="last-login">Dernière connexion :<?= htmlspecialchars(date("y/m/d à H:i",strtotime($_SESSION["lastdate"]))) ?></div>
         </section>
       </div>
     </main>
@@ -118,3 +223,5 @@
     </footer>
   </body>
 </html>
+
+

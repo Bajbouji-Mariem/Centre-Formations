@@ -5,15 +5,12 @@
    
     if($_SERVER["REQUEST_METHOD"]==="POST"){
         $message="";
-        $email=$_POST["email"] ?? "";
-        $password=$_POST["password"] ?? "";
-      try
-      {
+        $email=trim($_POST["email"] ?? "");
+        $password=trim($_POST["password"] ?? "");
+      
           
 
-          
-
-          if(empty($email) || empty($password))
+           if(empty($email) || empty($password))
             {
                $message='Remplir les champs ';
             }
@@ -23,7 +20,9 @@
             }
           else
             {
-              $sql= "select * from Members where email=? ";
+              try
+             {
+               $sql= "select * from Members where email=? ";
               $stmt=$connection ->prepare($sql);
               $stmt -> execute([$email]);
               $users= $stmt->fetch(PDO::FETCH_ASSOC);
@@ -50,15 +49,16 @@
                   }
           
             }
- 
-      }
+
+      
       catch(mysqli_sql_exception $e)
       {
            echo "<script> console.log(".$e->getMessage()."); </script>";
 
       }
+ 
     }
-   
+    }
 ?>
 
 
@@ -141,7 +141,9 @@
                   placeholder="Votre mot de passe"
                   
                 />
-                <div><?= $message ?></div>
+                <?php if(isset($message)) : ?>
+                <div class="Error"><?= $message ?></div>
+                <?php endif; ?>
               </div>
             </div>
             <div class="form-actions">
