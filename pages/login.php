@@ -34,7 +34,7 @@
                    $message='Utilisateur pas trouver';
                   
                  }  
-                 else if($password!==$users["password"])
+                 else if(password_verify($password,$users["password"]))                  
                   {
                    
                      $message="mot de passe Incorrect ";
@@ -53,7 +53,7 @@
             }
 
       
-      catch(mysqli_sql_exception $e)
+      catch(PDOException $e)
       {
            echo "<script> console.log(".$e->getMessage()."); </script>";
 
@@ -143,7 +143,7 @@
                   placeholder="Votre mot de passe"
                   
                 />
-                <?php if(isset($message)) : ?>
+                <?php if(!empty($message)) : ?>
                 <div class="Error"><?= $message ?></div>
                 <?php endif; ?>
               </div>

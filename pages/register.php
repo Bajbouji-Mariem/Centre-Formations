@@ -1,10 +1,14 @@
 <?php
+ini_set('display_errors', 1);
+ini_set('display_startup_errors', 1);
+error_reporting(E_ALL);
 require_once '../backend/config.php';
 
 $erreur = '';
 $message_erreur = [];
 
 if ($_SERVER["REQUEST_METHOD"] === 'POST') {
+
   $nom = trim($_POST['nom'] ?? '');
   $prenom = trim($_POST['prenom'] ?? '');
   $email = trim($_POST['email'] ?? '');
@@ -16,20 +20,29 @@ if ($_SERVER["REQUEST_METHOD"] === 'POST') {
       $erreur = 'Tous les champs sont obligatoires !';
   } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
       $message_erreur["email"] = 'Adresse email invalide !';
-  } elseif (mb_strlen($password) < 8) {
+  } elseif (strlen($password) < 8) {
       $message_erreur["password"] = 'Le mot de passe doit contenir au moins 8 caractères.';
   } elseif (!in_array($formation, ["1", "2", "3", "4"], true)) {
       $erreur = 'Type de formation invalide.';
   } else {
+    try
+      {
 
     $sql = "SELECT id FROM Members WHERE email = ?";
     $stmt = $connection->prepare($sql);
-    $stmt->bindParam(1, $email, PDO::PARAM_STR);
-    $stmt->execute();
+   
+    $stmt->execute([$email]);
+
+    
 
     if ($stmt->fetch()) {
         $message_erreur["email"] = 'Cet email est déjà utilisé.';
+        
     } else {
+        
+        
+    
+       
       $hashedPassword = password_hash($password, PASSWORD_DEFAULT);
       $sql = "INSERT INTO Members 
               (nom, prenom, email, password, id_formation)
@@ -42,11 +55,23 @@ if ($_SERVER["REQUEST_METHOD"] === 'POST') {
       $stmt->bindParam(':formation', $formation, PDO::PARAM_INT);
 
       $stmt->execute();
-
       header('Location: login.php');
       exit();
+
+      }
+     
+
+
+      
     }
+     catch(PDOException $e)
+      {
+        echo "<script> console.log(".$e->getMessage()."); </script>";
+
+
+      }
   }
+  
 }
 ?>
 
@@ -98,8 +123,14 @@ if ($_SERVER["REQUEST_METHOD"] === 'POST') {
           <div class="form-grid">
             <div class="field"><label for="nom">Nom</label><input id="nom" name="nom" type="text" placeholder="Ex. Martin" ></div>
             <div class="field"><label for="prenom">Prénom</label><input id="prenom" name="prenom" type="text" placeholder="Ex. Léa" ></div>
-            <div class="field full"><label for="email">Adresse e-mail</label><input id="email" name="email" type="text" placeholder="exemple@email.com" ><p><?= htmlspecialchars($message_erreur["email"] ?? '') ?></p></p></div>
-            <div class="field full"><label for="password">Mot de passe</label><input id="password" name="password" type="password" placeholder="8 caractères minimum" ><p><?= htmlspecialchars($message_erreur["password"] ?? '') ?></p></p></div>
+            <div class="field full"><label for="email">Adresse e-mail</label><input id="email" name="email" type="text" placeholder="exemple@email.com" >
+            <?php if(!empty($message_erreur)) : ?>
+            <p><?= htmlspecialchars($message_erreur["email"] ?? '') ?></p></div>
+            <?php endif; ?>
+            <div class="field full"><label for="password">Mot de passe</label><input id="password" name="password" type="password" placeholder="8 caractères minimum" >
+            <?php if(!empty($message_erreur)) : ?>
+            <p><?= htmlspecialchars($message_erreur["password"] ?? '') ?></p></div>
+            <?php endif; ?>
             <div class="field full"><label for="formation">Formation suivie</label><select id="formation" name="formation" >
                 <option value="">Choisir une formation</option>
                 <option value="1">Développement web</option>
@@ -108,7 +139,9 @@ if ($_SERVER["REQUEST_METHOD"] === 'POST') {
                 <option value="4">Cybersécurité</option>
               </select></div>
           </div>
+           <?php if(!empty($erreur)) : ?>
           <p><?= htmlspecialchars($erreur) ?></p>
+           <?php endif; ?>
           <div class="form-actions"><button class="btn" type="submit">S'inscrire</button>
             <p class="form-foot">Vous avez déjà un compte ? <a href="login.php">Se connecter</a></p>
           </div>

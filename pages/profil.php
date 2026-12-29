@@ -239,9 +239,6 @@
 
         <form action="supprimer.php?id=<?= (int)$id_membre ?>" method="post">
 
-            <input type="hidden" name="csrf_token"
-                value="<?= htmlspecialchars($_SESSION['csrf_token']) ?>">
-
             <button type="submit" class="btn">
                 Confirmer
             </button>

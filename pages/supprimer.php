@@ -8,26 +8,19 @@ if (!isset($_SESSION['user_id'])) {
 
 require_once '../backend/config.php';
 
-$id = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
 $erreur = '';
 
-if ($id !== (int)$_SESSION['user_id']) {
-    exit('Accès interdit.');
-}
 
-if (!isset($_SESSION['csrf_token'])) {
-    $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
-}
+
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
-    $token = $_POST['csrf_token'] ?? '';
+  
 
-    if (!is_string($token) || !hash_equals($_SESSION['csrf_token'], $token)) {
-        exit('Requête invalide.');
-    }
+    
 
     try {
+        $id= $_SESSION["user_id"];
         $sql = "DELETE FROM Members WHERE id = :id";
 
         $stmt = $connection->prepare($sql);
